@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = Router();
@@ -48,8 +49,8 @@ router.get('/', async (req, res) => {
     );
 
     res.json({ items: enriched, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch customers' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch customers', 500);
   }
 });
 
@@ -68,8 +69,8 @@ router.get('/:id', async (req, res) => {
       0,
     );
     res.json({ ...customer, outstandingBalance });
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch customer' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch customer', 500);
   }
 });
 
@@ -84,8 +85,8 @@ router.post('/', async (req, res) => {
       data: { name, email: email || null, phone: phone || null, address: address || null },
     });
     res.status(201).json(customer);
-  } catch {
-    res.status(400).json({ message: 'Failed to create customer' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to create customer', 400);
   }
 });
 
@@ -102,8 +103,8 @@ router.put('/:id', async (req, res) => {
       },
     });
     res.json(customer);
-  } catch {
-    res.status(400).json({ message: 'Failed to update customer' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to update customer', 400);
   }
 });
 
@@ -116,8 +117,8 @@ router.delete('/:id', async (req, res) => {
     }
     await prisma.customer.delete({ where: { id: req.params.id } });
     res.json({ success: true });
-  } catch {
-    res.status(400).json({ message: 'Failed to delete customer' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to delete customer', 400);
   }
 });
 

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = Router();
@@ -15,8 +16,8 @@ router.get('/', async (req, res) => {
     });
     const unreadCount = await prisma.notification.count({ where: { read: false } });
     res.json({ items: notifications, unreadCount });
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch notifications' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch notifications', 500);
   }
 });
 
@@ -27,8 +28,8 @@ router.patch('/:id/read', async (req, res) => {
       data: { read: true },
     });
     res.json(notification);
-  } catch {
-    res.status(400).json({ message: 'Failed to update notification' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to update notification', 400);
   }
 });
 
@@ -36,8 +37,8 @@ router.patch('/read-all', async (_req, res) => {
   try {
     await prisma.notification.updateMany({ data: { read: true } });
     res.json({ success: true });
-  } catch {
-    res.status(400).json({ message: 'Failed to mark all as read' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to mark all as read', 400);
   }
 });
 

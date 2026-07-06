@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = Router();
@@ -24,8 +25,7 @@ router.get('/summary', async (_req, res) => {
       grandTotal: cashTotal + bankTotal,
     });
   } catch (err) {
-    console.error('Cash & bank summary error:', err);
-    res.status(500).json({ message: 'Failed to load cash & bank summary' });
+    handleRouteError(res, err, 'Failed to load cash & bank summary', 500);
   }
 });
 
@@ -33,8 +33,8 @@ router.get('/accounts', async (_req, res) => {
   try {
     const accounts = await prisma.account.findMany({ orderBy: { name: 'asc' } });
     res.json(accounts);
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch accounts' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch accounts', 500);
   }
 });
 
@@ -49,8 +49,8 @@ router.post('/accounts', async (req, res) => {
       data: { name, type, balance: Number(balance) || 0 },
     });
     res.status(201).json(account);
-  } catch {
-    res.status(400).json({ message: 'Failed to create account' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to create account', 400);
   }
 });
 
@@ -62,8 +62,8 @@ router.put('/accounts/:id', async (req, res) => {
       data: { ...(name !== undefined && { name }) },
     });
     res.json(account);
-  } catch {
-    res.status(400).json({ message: 'Failed to update account' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to update account', 400);
   }
 });
 
@@ -88,8 +88,8 @@ router.get('/transactions', async (req, res) => {
     ]);
 
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch transactions' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch transactions', 500);
   }
 });
 
@@ -173,9 +173,7 @@ router.post('/transactions', async (req, res) => {
 
     res.status(201).json(transaction);
   } catch (err) {
-    res.status(400).json({
-      message: err instanceof Error ? err.message : 'Failed to create transaction',
-    });
+    handleRouteError(res, err, 'Something went wrong', 400);
   }
 });
 
@@ -231,9 +229,7 @@ router.delete('/transactions/:id', async (req, res) => {
 
     res.json({ success: true });
   } catch (err) {
-    res.status(400).json({
-      message: err instanceof Error ? err.message : 'Failed to delete transaction',
-    });
+    handleRouteError(res, err, 'Something went wrong', 400);
   }
 });
 
@@ -246,8 +242,8 @@ router.delete('/accounts/:id', async (req, res) => {
     }
     await prisma.account.delete({ where: { id: req.params.id } });
     res.json({ success: true });
-  } catch {
-    res.status(400).json({ message: 'Failed to delete account' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to delete account', 400);
   }
 });
 

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { checkLowStockNotifications, generateSku } from '../services/helpers.js';
 
@@ -49,8 +50,8 @@ router.get('/', async (req, res) => {
     ]);
 
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch products' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch products', 500);
   }
 });
 
@@ -65,8 +66,8 @@ router.get('/:id', async (req, res) => {
       return;
     }
     res.json(product);
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch product' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch product', 500);
   }
 });
 
@@ -99,11 +100,8 @@ router.post('/', async (req, res) => {
 
     await checkLowStockNotifications();
     res.status(201).json(product);
-  } catch (err: unknown) {
-    const message = err instanceof Error && err.message.includes('Unique constraint')
-      ? 'SKU already exists'
-      : 'Failed to create product';
-    res.status(400).json({ message });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to create product', 400);
   }
 });
 
@@ -130,8 +128,8 @@ router.put('/:id', async (req, res) => {
 
     await checkLowStockNotifications();
     res.json(product);
-  } catch {
-    res.status(400).json({ message: 'Failed to update product' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to update product', 400);
   }
 });
 
@@ -150,8 +148,8 @@ router.delete('/:id', async (req, res) => {
 
     await prisma.product.delete({ where: { id: req.params.id } });
     res.json({ success: true });
-  } catch {
-    res.status(400).json({ message: 'Failed to delete product' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to delete product', 400);
   }
 });
 

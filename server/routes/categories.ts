@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = Router();
@@ -9,8 +10,8 @@ router.get('/', async (_req, res) => {
   try {
     const categories = await prisma.category.findMany({ orderBy: { name: 'asc' } });
     res.json(categories);
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch categories' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch categories', 500);
   }
 });
 
@@ -23,8 +24,8 @@ router.post('/', async (req, res) => {
     }
     const category = await prisma.category.create({ data: { name } });
     res.status(201).json(category);
-  } catch {
-    res.status(400).json({ message: 'Category already exists' });
+  } catch (err) {
+    handleRouteError(res, err, 'Category already exists', 400);
   }
 });
 

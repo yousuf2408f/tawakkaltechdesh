@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors';
+import { prisma } from './lib/prisma.js';
+import { handleRouteError } from './lib/prismaErrors.js';
 import authRoutes from './routes/auth.js';
 import dashboardRoutes from './routes/dashboard.js';
 import productRoutes from './routes/products.js';
@@ -20,8 +22,13 @@ const app = express();
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', database: 'postgresql' });
+app.get('/api/health', async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: 'ok', database: 'postgresql', connected: true });
+  } catch (err) {
+    handleRouteError(res, err, 'Database unavailable', 503);
+  }
 });
 
 app.use('/api/auth', authRoutes);
@@ -40,8 +47,7 @@ app.use('/api/accounting', accountingRoutes);
 app.use('/api/cash-bank', cashBankRoutes);
 
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error(err);
-  res.status(500).json({ message: 'Internal server error' });
+  handleRouteError(res, err, 'Internal server error');
 });
 
 export default app;

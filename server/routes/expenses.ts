@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { updateAccountBalance } from '../services/helpers.js';
 
@@ -54,8 +55,8 @@ router.get('/', async (req, res) => {
     ]);
 
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch expenses' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch expenses', 500);
   }
 });
 
@@ -79,8 +80,8 @@ router.post('/', async (req, res) => {
 
     await updateAccountBalance('cash', Number(amount), 'subtract');
     res.status(201).json(expense);
-  } catch {
-    res.status(400).json({ message: 'Failed to create expense' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to create expense', 400);
   }
 });
 
@@ -112,8 +113,8 @@ router.put('/:id', async (req, res) => {
     }
 
     res.json(expense);
-  } catch {
-    res.status(400).json({ message: 'Failed to update expense' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to update expense', 400);
   }
 });
 
@@ -127,8 +128,8 @@ router.delete('/:id', async (req, res) => {
     await prisma.expense.delete({ where: { id: req.params.id } });
     await updateAccountBalance('cash', existing.amount, 'add');
     res.json({ success: true });
-  } catch {
-    res.status(400).json({ message: 'Failed to delete expense' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to delete expense', 400);
   }
 });
 

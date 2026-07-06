@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { checkLowStockNotifications } from '../services/helpers.js';
 import accountingRoutes from './accounting.js';
@@ -148,8 +149,7 @@ router.get('/stats', async (_req, res) => {
       },
     });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Failed to load dashboard stats' });
+    handleRouteError(res, err, 'Failed to load dashboard stats', 500);
   }
 });
 

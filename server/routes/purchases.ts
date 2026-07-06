@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 import {
   checkLowStockNotifications,
@@ -43,8 +44,8 @@ router.get('/', async (req, res) => {
     ]);
 
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch purchases' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch purchases', 500);
   }
 });
 
@@ -59,8 +60,8 @@ router.get('/:id', async (req, res) => {
       return;
     }
     res.json(purchase);
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch purchase' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch purchase', 500);
   }
 });
 
@@ -172,9 +173,7 @@ router.post('/', async (req, res) => {
     await checkLowStockNotifications();
     res.status(201).json(purchase);
   } catch (err) {
-    res.status(400).json({
-      message: err instanceof Error ? err.message : 'Failed to create purchase',
-    });
+    handleRouteError(res, err, 'Something went wrong', 400);
   }
 });
 
@@ -259,9 +258,7 @@ router.put('/:id', async (req, res) => {
     await checkLowStockNotifications();
     res.json(purchase);
   } catch (err) {
-    res.status(400).json({
-      message: err instanceof Error ? err.message : 'Failed to update purchase',
-    });
+    handleRouteError(res, err, 'Something went wrong', 400);
   }
 });
 
@@ -290,8 +287,8 @@ router.delete('/:id', async (req, res) => {
 
     await updateAccountBalance('cash', existing.paidAmount, 'add');
     res.json({ success: true });
-  } catch {
-    res.status(400).json({ message: 'Failed to delete purchase' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to delete purchase', 400);
   }
 });
 

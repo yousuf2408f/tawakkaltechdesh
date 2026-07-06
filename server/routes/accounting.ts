@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = Router();
@@ -43,8 +44,7 @@ router.get('/summary', async (_req, res) => {
       accounts,
     });
   } catch (err) {
-    console.error('Accounting summary error:', err);
-    res.status(500).json({ message: 'Failed to load accounting summary' });
+    handleRouteError(res, err, 'Failed to load accounting summary', 500);
   }
 });
 
@@ -56,8 +56,8 @@ router.get('/accounts', async (req, res) => {
       orderBy: { code: 'asc' },
     });
     res.json(accounts);
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch ledger accounts' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch ledger accounts', 500);
   }
 });
 
@@ -72,8 +72,8 @@ router.post('/accounts', async (req, res) => {
       data: { code, name, type, balance: Number(balance) || 0 },
     });
     res.status(201).json(account);
-  } catch {
-    res.status(400).json({ message: 'Failed to create account. Code may already exist.' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to create account. Code may already exist.', 400);
   }
 });
 
@@ -90,8 +90,8 @@ router.put('/accounts/:id', async (req, res) => {
       },
     });
     res.json(account);
-  } catch {
-    res.status(400).json({ message: 'Failed to update account' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to update account', 400);
   }
 });
 
@@ -108,8 +108,8 @@ router.delete('/accounts/:id', async (req, res) => {
     }
     await prisma.ledgerAccount.delete({ where: { id: req.params.id } });
     res.json({ success: true });
-  } catch {
-    res.status(400).json({ message: 'Failed to delete account' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to delete account', 400);
   }
 });
 
@@ -130,8 +130,8 @@ router.get('/entries', async (req, res) => {
     ]);
 
     res.json({ items, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch journal entries' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch journal entries', 500);
   }
 });
 
@@ -173,8 +173,8 @@ router.post('/entries', async (req, res) => {
     });
 
     res.status(201).json(entry);
-  } catch {
-    res.status(400).json({ message: 'Failed to create journal entry' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to create journal entry', 400);
   }
 });
 
@@ -199,8 +199,8 @@ router.delete('/entries/:id', async (req, res) => {
     });
 
     res.json({ success: true });
-  } catch {
-    res.status(400).json({ message: 'Failed to delete entry' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to delete entry', 400);
   }
 });
 

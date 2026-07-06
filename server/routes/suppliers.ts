@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = Router();
@@ -48,8 +49,8 @@ router.get('/', async (req, res) => {
     );
 
     res.json({ items: enriched, total, page, limit, totalPages: Math.ceil(total / limit) });
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch suppliers' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch suppliers', 500);
   }
 });
 
@@ -68,8 +69,8 @@ router.get('/:id', async (req, res) => {
       0,
     );
     res.json({ ...supplier, outstandingPayments });
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch supplier' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch supplier', 500);
   }
 });
 
@@ -84,8 +85,8 @@ router.post('/', async (req, res) => {
       data: { name, email: email || null, phone: phone || null, address: address || null },
     });
     res.status(201).json(supplier);
-  } catch {
-    res.status(400).json({ message: 'Failed to create supplier' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to create supplier', 400);
   }
 });
 
@@ -102,8 +103,8 @@ router.put('/:id', async (req, res) => {
       },
     });
     res.json(supplier);
-  } catch {
-    res.status(400).json({ message: 'Failed to update supplier' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to update supplier', 400);
   }
 });
 
@@ -116,8 +117,8 @@ router.delete('/:id', async (req, res) => {
     }
     await prisma.supplier.delete({ where: { id: req.params.id } });
     res.json({ success: true });
-  } catch {
-    res.status(400).json({ message: 'Failed to delete supplier' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to delete supplier', 400);
   }
 });
 

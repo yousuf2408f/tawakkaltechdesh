@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = Router();
@@ -16,8 +17,8 @@ router.get('/', async (_req, res) => {
     const accounts = await prisma.account.findMany();
     const categories = await prisma.category.findMany();
     res.json({ settings, accounts, categories });
-  } catch {
-    res.status(500).json({ message: 'Failed to fetch settings' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to fetch settings', 500);
   }
 });
 
@@ -43,8 +44,8 @@ router.put('/company', async (req, res) => {
       },
     });
     res.json(settings);
-  } catch {
-    res.status(400).json({ message: 'Failed to update settings' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to update settings', 400);
   }
 });
 
@@ -59,8 +60,8 @@ router.put('/accounts/:id', async (req, res) => {
       },
     });
     res.json(account);
-  } catch {
-    res.status(400).json({ message: 'Failed to update account' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to update account', 400);
   }
 });
 
@@ -85,8 +86,8 @@ router.get('/backup', async (_req, res) => {
       exportedAt: new Date().toISOString(),
       data: { users, settings, products, customers, suppliers, sales, purchases, expenses, accounts, notifications, categories },
     });
-  } catch {
-    res.status(500).json({ message: 'Failed to create backup' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to create backup', 500);
   }
 });
 

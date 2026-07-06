@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = Router();
@@ -140,8 +141,8 @@ router.get('/:type', async (req, res) => {
     }
 
     res.json({ type, columns, data, from, to });
-  } catch {
-    res.status(500).json({ message: 'Failed to generate report' });
+  } catch (err) {
+    handleRouteError(res, err, 'Failed to generate report', 500);
   }
 });
 

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../lib/prisma.js';
+import { handleAuthError, handleRouteError } from '../lib/prismaErrors.js';
 import { authMiddleware, signToken, verifyToken } from '../middleware/auth.js';
 
 const router = Router();
@@ -49,8 +50,8 @@ router.post('/login', async (req, res) => {
         rememberMe: !!rememberMe,
       },
     });
-  } catch {
-    res.status(500).json({ success: false, message: 'Server error' });
+  } catch (err) {
+    handleAuthError(res, err);
   }
 });
 
@@ -81,8 +82,8 @@ router.get('/session', authMiddleware, async (req, res) => {
       expiresAt: Date.now() + SESSION_DURATION_MS,
       rememberMe: false,
     });
-  } catch {
-    res.status(500).json({ message: 'Server error' });
+  } catch (err) {
+    handleRouteError(res, err, 'Server error');
   }
 });
 
@@ -135,8 +136,8 @@ router.post('/change-password', async (req, res) => {
     });
 
     res.json({ success: true, message: 'Your password has been updated successfully.' });
-  } catch {
-    res.status(500).json({ success: false, message: 'Server error' });
+  } catch (err) {
+    handleAuthError(res, err);
   }
 });
 
